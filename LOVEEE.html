@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Romantic Surprise for My Princess Sona</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffb3ba, #ffdfba);
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+        }
+        .floating-hearts, .floating-butterflies, .floating-sparkles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .heart, .butterfly, .sparkle {
+            position: absolute;
+            animation: float 6s infinite linear;
+        }
+        .heart::before { content: '❤️'; font-size: 2rem; }
+        .butterfly::before { content: '🦋'; font-size: 2rem; }
+        .sparkle::before { content: '✨'; font-size: 1.5rem; }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100vh) rotate(360deg); }
+        }
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .page.active { display: flex; }
+        h1, h2 { font-family: 'Dancing Script', cursive; color: #ff69b4; }
+        p { font-size: 1.2rem; line-height: 1.6; }
+        button {
+            background: #ff69b4;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: background 0.3s;
+        }
+        button:hover { background: #ff1493; }
+        .envelope {
+            width: 200px;
+            height: 150px;
+            background: #ff69b4;
+            position: relative;
+            margin: 20px auto;
+            cursor: pointer;
+            transition: transform 0.5s;
+        }
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 100px solid transparent;
+            border-right: 100px solid transparent;
+            border-bottom: 75px solid #ffb3ba;
+        }
+        .envelope.open { transform: rotateX(180deg); }
+        .letter { display: none; background: white; padding: 20px; border-radius: 10px; margin-top: 20px; }
+        .song-card {
+            background: white;
+            padding: 20px;
+            margin: 10px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 80%;
+            max-width: 300px;
+        }
+        .flip-card {
+            background-color: transparent;
+            width: 150px;
+            height: 150px;
+            perspective: 1000px;
+            margin: 10px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .flip-card-front { background: #ff69b4; color: white; }
+        .flip-card-back { background: white; color: #ff69b4; transform: rotateY(180deg); }
+        .loading { display: none; font-size: 1.5rem; }
+        .heart-button { font-size: 2rem; border-radius: 50%; width: 200px; height: 200px; }
+        #review-text { width: 80%; padding: 10px; border-radius: 10px; border: 1px solid #ff69b4; }
+        @media (max-width: 768px) {
+            .page { padding: 10px; }
+            button { padding: 12px 25px; font-size: 1rem; }
+            .song-card, .flip-card { width: 90%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-hearts">
+        <div class="heart" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="heart" style="left: 30%; animation-delay: 2s;"></div>
+        <div class="heart" style="left: 50%; animation-delay: 4s;"></div>
+        <div class="heart" style="left: 70%; animation-delay: 6s;"></div>
+        <div class="heart" style="left: 90%; animation-delay: 8s;"></div>
+    </div>
+    <div class="floating-butterflies">
+        <div class="butterfly" style="left: 20%; animation-delay: 1s;"></div>
+        <div class="butterfly" style="left: 40%; animation-delay: 3s;"></div>
+        <div class="butterfly" style="left: 60%; animation-delay: 5s;"></div>
+        <div class="butterfly" style="left: 80%; animation-delay: 7s;"></div>
+    </div>
+    <div class="floating-sparkles">
+        <div class="sparkle" style="left: 15%; animation-delay: 0.5s;"></div>
+        <div class="sparkle" style="left: 35%; animation-delay: 2.5s;"></div>
+        <div class="sparkle" style="left: 55%; animation-delay: 4.5s;"></div>
+        <div class="sparkle" style="left: 75%; animation-delay: 6.5s;"></div>
+    </div>
+
+    <!-- Page 1: Welcome -->
+    <div id="page1" class="page active">
+        <h1>Hey My Princess Sona ❤️</h1>
+        <p>In your eyes, I see my world,<br>With every beat, my heart unfurls.<br>You are my dream, my light, my song,<br>Forever with you, where I belong. 💕</p>
+        <p><strong>Lo Sai Che Ti Amo — Curiosity Bani Rehne Do 💗</strong></p>
+        <button onclick="showPage(2)">Open My Heart 💞</button>
+    </div>
+
+    <!-- Page 2: Letter -->
+    <div id="page2" class="page">
+        <div class="envelope" onclick="openEnvelope()"></div>
+        <div class="letter" id="letter">
+            <p>Hi sweetheart,<br>
+            Baby I love and miss you more than you’ll ever know and more than you can ever imagine.<br>
+            You are the beat to my heart, the spring in my step, the twinkle to my eye, and the joy in my smile.<br>
+            What I’m trying to say is that everything good about me has you interwoven and intertwined into it.<br>
+            You will never understand just how important you are to me darling.<br>
+            I cannot wait until the day we can be together and completely enjoy the amazing life we will have.<br>
+            I hope you had a good day and night. It has been really rough and emotional here. Very long day and I’m still here.<br>
+            Just wish I could eat dinner with you and cuddle.<br>
+            Just holding you tonight would be perfect.<br>
+            Sleep well my beautiful angel. I love you so much baby. 💕<br>
+            Love you with all my heart till the last star falls from the sky.<br>
+            Yours ❤️</p>
+        </div>
+        <button onclick="showPage(3)">Next ➜</button>
+    </div>
+
+    <!-- Page 3: Playlist -->
+    <div id="page3" class="page">
+        <h2>A Playlist Just For You ✨</h2>
+        <div class="song-card">
+            <p><strong>Paresh Pahuja — Dooron Dooron</strong></p>
+            <div id="qr1"></div>
+        </div>
+        <div class="song-card">
+            <p><strong>Under The Stars — Anuj B</strong></p>
+            <div id="qr2"></div>
+        </div>
+        <div class="song-card">
+            <p><strong>Mere Humsafar — OST</strong></p>
+            <div id="qr3"></div>
+        </div>
+        <div class="song-card">
+            <p><strong>Tum Hi Ho — Arijit Singh</strong></p>
+            <div id="qr4"></div>
+        </div>
+        <div class="song-card">
+            <p><strong>Channa Mereya — Arijit Singh</strong></p>
+            <div id="qr5"></div>
+        </div>
+        <div class="song-card">
+            <p><strong>Kabira — Tochi Raina & Rekha Bhardwaj</strong></p>
+            <div id="qr6"></div>
+        </div>
+        <button onclick="showPage(4)">Next ➜</button>
+    </div>
+
+    <!-- Page 4: Cards Game -->
+    <div id="page4" class="page">
+        <h2>Flip the Cards of Love 💖</h2>
+        <div class="flip-card" onclick="flipCard(this)">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">Click Me ❤️</div>
+                <div class="flip-card-back">I love you so much ❤️</div>
+            </div>
+        </div>
+        <div class="flip-card" onclick="flipCard(this)">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">Click Me ❤️</div>
+                <div class="flip-card-back">You are my forever</div>
+            </div>
+        </div>
+        <div class="flip-card" onclick="flipCard(this)">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">Click Me ❤️</div>
+                <div class="flip-card-back">You live in my heart</div>
+            </div>
+        </div>
+        <div class="flip-card" onclick="flipCard(this)">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">Click Me ❤️</div>
+                <div class="flip-card-back">You are my happiness</div>
+            </div>
+        </div>
+        <div class="flip-card" onclick="flipCard(this)">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">Click Me ❤️</div>
+                <div class="flip-card-back">I adore you endlessly 💕</div>
+            </div>
+        </div>
+        <div class="flip-card" onclick="flipCard(this)">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">Click Me ❤️</div>
+                <div class="flip-card-back">You are the best part of my life</div>
+            </div>
+        </div>
+        <button id="next4" style="display: none;" onclick="showPage(5)">Next ➜</button>
+    </div>
+
+    <!-- Page 5: Final Love Letter -->
+    <div id="page5" class="page">
+        <div class="loading" id="loading">Generating a love letter for you… 💖</div>
+        <div id="love-letter" style="display: none;">
+            <p>My dearest Princess Sona,<br>
+            From the moment our eyes met, my world changed forever. You are the melody in my silence, the color in my dreams, and the warmth in my coldest nights. Every laugh we share echoes in my soul, and every touch reminds me of the magic we create together. I promise to cherish you, adore you, and love you with every fiber of my being, now and always. You are my everything. 💕</p>
+            <button>Steal a Kiss 😘</button>
+            <button onclick="showPage(1)">Restart ❤️</button>
+        </div>
+    </div>
+
+    <!-- Page 6: Review -->
+    <div id="page6" class="page">
+        <button class="heart-button" onclick="showReview()">Leave Your Heart Review 💗</button>
+        <div id="review-form" style="display: none;">
+            <input type="text" id="review-text" placeholder="Type something like 'Kiss', 'Hug', 'Love'...">
+            <button onclick="submitReview()">Send With Love 💞</button>
+        </div>
+        <div id="thank-you" style="display: none;">Thank you my love ❤️</div>
+    </div>
+
+    <script>
+        let flippedCards = 0;
+        let autoTimer;
+
+        function showPage(pageNum) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + pageNum).classList.add('active');
+            if (pageNum === 5) {
+                document.getElementById('loading').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('love-letter').style.display = 'block';
+                    autoTimer = setTimeout(() => showPage(6), 10000);
+                }, 4000);
+            } else {
+                clearTimeout(autoTimer);
+            }
+        }
+
+        function openEnvelope() {
+            document.querySelector('.envelope').classList.add('open');
+            document.getElementById('letter').style.display = 'block';
+        }
+
+        function flipCard(card) {
+            card.classList.add('flipped');
+            flippedCards++;
+            if (flippedCards === 6) {
+                document.getElementById('next4').style.display = 'block';
+            }
+        }
+
+        function showReview() {
+            document.getElementById('review-form').style.display = 'block';
+        }
+
+        function submitReview() {
+            confetti();
+            document.getElementById('review-form').style.display = 'none';
+            document.getElementById('thank-you').style.display = 'block';
+        }
+
+        // Generate QR codes on load
+        window.onload = function() {
+            QRCode.toCanvas(document.getElementById('qr1'), 'https://open.spotify.com/track/1mXVgsBdtIVeCLJnSnmtdV', { width: 100 });
+            QRCode.toCanvas(document.getElementById('qr2'), 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', { width: 100 });
+            QRCode.toCanvas(document.getElementById('qr3'), 'https://open.spotify.com/track/0TkzBq0rT3q1zq8zq8zq8z', { width: 100 });
+            QRCode.toCanvas(document.getElementById('qr4'), 'https://open.spotify.com/track/56zZ48jDyY2GkZh3tz3tMD', { width: 100 });
+            QRCode.toCanvas(document.getElementById('qr5'), 'https://open.spotify.com/track/0H2iJVgorRR0u6F1rIk2CX', { width: 100 });
+            QRCode.toCanvas(document.getElementById('qr6'), 'https://open.spotify.com/track/4Z9W2hq0JNnNkE9a8YX6nW', { width: 100 });
+        };
+    </script>
+</body>
+</html>
